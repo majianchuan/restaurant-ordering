@@ -13,12 +13,12 @@
 
 系统共 4 个业务角色，其中只有店长、厨师、收银员拥有登录账户，顾客是匿名扫码用户。
 
-| 角色 | 入口 | 核心功能 |
-| --- | --- | --- |
-| 店长 | `/admin` | 数据概览、订单检索、账户管理、餐桌与二维码、菜单分类、菜品与图片管理 |
-| 厨师 | `/kitchen` | 查看所有餐桌订单，逐菜标记做好/撤销 |
-| 收银员 | `/cashier` | 查看所有餐桌订单，完成结账（未做的菜也视为做好） |
-| 顾客 | `/order/{二维码编码}` | 免登录查看菜单、增减数量、提交/覆盖订单、多端同步 |
+| 角色   | 入口                  | 核心功能                                                             |
+| ------ | --------------------- | -------------------------------------------------------------------- |
+| 店长   | `/admin`              | 数据概览、订单检索、账户管理、餐桌与二维码、菜单分类、菜品与图片管理 |
+| 厨师   | `/kitchen`            | 查看所有餐桌订单，逐菜标记做好/撤销                                  |
+| 收银员 | `/cashier`            | 查看所有餐桌订单，完成结账（未做的菜也视为做好）                     |
+| 顾客   | `/order/{二维码编码}` | 免登录查看菜单、增减数量、提交/覆盖订单、多端同步                    |
 
 - **认证**：JWT 长期登录；密码使用 PHP `password_hash()`（bcrypt）哈希存储。
 - **账户**：店长创建/删除厨师、收银员账户；所有登录角色可修改密码。
@@ -149,10 +149,10 @@ chmod +x start.sh
 
 ### 4.6 演示账号
 
-| 角色 | 用户名 | 密码 | 入口 |
-| --- | --- | --- | --- |
-| 店长 | `admin` | `123456` | `http://localhost:8000/admin` |
-| 厨师 | `chef01` | `123456` | `http://localhost:8000/kitchen` |
+| 角色   | 用户名      | 密码     | 入口                            |
+| ------ | ----------- | -------- | ------------------------------- |
+| 店长   | `admin`     | `123456` | `http://localhost:8000/admin`   |
+| 厨师   | `chef01`    | `123456` | `http://localhost:8000/kitchen` |
 | 收银员 | `cashier01` | `123456` | `http://localhost:8000/cashier` |
 
 顾客无需登录：店长在“餐桌管理”中展示二维码，顾客扫码进入 `/order/{publicCode}` 即可点餐。
@@ -161,14 +161,14 @@ chmod +x start.sh
 
 共 6 张业务表：
 
-| 表 | 作用 | 关键约束 |
-| --- | --- | --- |
-| `users` | 员工账户（店长/厨师/收银员） | `username` 唯一；密码 bcrypt 哈希；角色枚举 |
-| `dining_tables` | 餐桌与二维码固定编码 | `public_code` 唯一；`name` 唯一 |
-| `menu_categories` | 菜品分类 | `name` 唯一；`is_active` 软删除 |
-| `menu_items` | 菜品、价格、描述、图片 | `category_id` 外键；`is_active` 软删除；价格校验 |
-| `orders` | 订单主表 | `pending_table_id` 唯一，保证每桌最多一个未结账订单 |
-| `order_items` | 订单明细 | `(order_id, menu_item_id)` 唯一；`is_done` |
+| 表                | 作用                         | 关键约束                                            |
+| ----------------- | ---------------------------- | --------------------------------------------------- |
+| `users`           | 员工账户（店长/厨师/收银员） | `username` 唯一；密码 bcrypt 哈希；角色枚举         |
+| `dining_tables`   | 餐桌与二维码固定编码         | `public_code` 唯一；`name` 唯一                     |
+| `menu_categories` | 菜品分类                     | `name` 唯一；`is_active` 软删除                     |
+| `menu_items`      | 菜品、价格、描述、图片       | `category_id` 外键；`is_active` 软删除；价格校验    |
+| `orders`          | 订单主表                     | `pending_table_id` 唯一，保证每桌最多一个未结账订单 |
+| `order_items`     | 订单明细                     | `(order_id, menu_item_id)` 唯一；`is_done`          |
 
 金额不冗余存储，由 `order_items.quantity × menu_items.price` 实时汇总；订单、明细、分类通过外键保证引用完整性。完整 ER 图、字段、索引与外键见开发文档第 4 章。
 
@@ -176,36 +176,36 @@ chmod +x start.sh
 
 Base URL：开发环境 `http://localhost:8000/api`，生产环境 `/api`。除公开接口外，请求头需带 `Authorization: Bearer <token>`。
 
-| 方法 | 路径 | 权限 | 说明 |
-| --- | --- | --- | --- |
-| POST | `/auth/login` | 公开 | 员工登录，返回 JWT |
-| GET | `/auth/me` | 登录用户 | 当前用户信息 |
-| POST | `/auth/password` | 登录用户 | 修改密码 |
-| GET | `/users` | 店长 | 账户列表 |
-| POST | `/users` | 店长 | 创建厨师/收银员 |
-| DELETE | `/users/{id}` | 店长 | 删除账户 |
-| GET | `/tables` | 店长 | 餐桌列表 |
-| POST | `/tables` | 店长 | 新增餐桌（自动命名） |
-| PATCH | `/tables/{id}` | 店长 | 修改餐桌名称 |
-| DELETE | `/tables/{id}` | 店长 | 删除餐桌 |
-| GET | `/tables/overview` | 厨师/收银员 | 餐桌与最近订单 |
-| GET | `/menu` | 公开 | 在售菜单 |
-| GET | `/menu/categories` | 公开 | 分类列表 |
-| POST | `/menu/categories` | 店长 | 新增分类 |
-| PUT | `/menu/categories/{id}` | 店长 | 分类重命名 |
-| DELETE | `/menu/categories/{id}` | 店长 | 删除分类（有在售菜品时拒绝） |
-| POST | `/menu` | 店长 | 新增菜品 |
-| PUT | `/menu/{id}` | 店长 | 修改菜品 |
-| DELETE | `/menu/{id}` | 店长 | 删除菜品并删除图片 |
-| POST | `/uploads` | 店长 | 上传图片（后端生成唯一文件名） |
-| GET | `/uploads/{filename}` | 公开 | 读取图片 |
-| GET | `/orders/table/{code}` | 公开 | 扫码读取当前订单 |
-| PUT | `/orders/table/{code}` | 公开 | 提交/覆盖订单 |
-| PATCH | `/order-items/{id}` | 厨师 | 标记菜品做好/撤销 |
-| POST | `/orders/{id}/pay` | 收银员 | 结账 |
-| GET | `/admin/orders` | 店长 | 订单搜索/筛选/分页 |
-| GET | `/admin/orders/{id}` | 店长 | 订单详情 |
-| GET | `/admin/stats` | 店长 | 经营统计 |
+| 方法   | 路径                    | 权限        | 说明                           |
+| ------ | ----------------------- | ----------- | ------------------------------ |
+| POST   | `/auth/login`           | 公开        | 员工登录，返回 JWT             |
+| GET    | `/auth/me`              | 登录用户    | 当前用户信息                   |
+| POST   | `/auth/password`        | 登录用户    | 修改密码                       |
+| GET    | `/users`                | 店长        | 账户列表                       |
+| POST   | `/users`                | 店长        | 创建厨师/收银员                |
+| DELETE | `/users/{id}`           | 店长        | 删除账户                       |
+| GET    | `/tables`               | 店长        | 餐桌列表                       |
+| POST   | `/tables`               | 店长        | 新增餐桌（自动命名）           |
+| PATCH  | `/tables/{id}`          | 店长        | 修改餐桌名称                   |
+| DELETE | `/tables/{id}`          | 店长        | 删除餐桌                       |
+| GET    | `/tables/overview`      | 厨师/收银员 | 餐桌与最近订单                 |
+| GET    | `/menu`                 | 公开        | 在售菜单                       |
+| GET    | `/menu/categories`      | 公开        | 分类列表                       |
+| POST   | `/menu/categories`      | 店长        | 新增分类                       |
+| PUT    | `/menu/categories/{id}` | 店长        | 分类重命名                     |
+| DELETE | `/menu/categories/{id}` | 店长        | 删除分类（有在售菜品时拒绝）   |
+| POST   | `/menu`                 | 店长        | 新增菜品                       |
+| PUT    | `/menu/{id}`            | 店长        | 修改菜品                       |
+| DELETE | `/menu/{id}`            | 店长        | 删除菜品并删除图片             |
+| POST   | `/uploads`              | 店长        | 上传图片（后端生成唯一文件名） |
+| GET    | `/uploads/{filename}`   | 公开        | 读取图片                       |
+| GET    | `/orders/table/{code}`  | 公开        | 扫码读取当前订单               |
+| PUT    | `/orders/table/{code}`  | 公开        | 提交/覆盖订单                  |
+| PATCH  | `/order-items/{id}`     | 厨师        | 标记菜品做好/撤销              |
+| POST   | `/orders/{id}/pay`      | 收银员      | 结账                           |
+| GET    | `/admin/orders`         | 店长        | 订单搜索/筛选/分页             |
+| GET    | `/admin/orders/{id}`    | 店长        | 订单详情                       |
+| GET    | `/admin/stats`          | 店长        | 经营统计                       |
 
 完整请求/响应示例与错误码见 [开发文档](docs/开发文档-餐厅点餐系统.docx) 第 5 章。
 
@@ -239,16 +239,16 @@ node tests/api-test.mjs
 
 ## 9. 文档与交付物
 
-| 交付物 | 路径 |
-| --- | --- |
-| 开发文档（需求/设计/ER/API/测试/部署） | [docs/开发文档-餐厅点餐系统.docx](docs/开发文档-餐厅点餐系统.docx) |
-| 用户使用手册 | [docs/用户使用手册-餐厅点餐系统.docx](docs/用户使用手册-餐厅点餐系统.docx) |
-| 项目选题提案表 | [docs/01-项目选题提案表.docx](docs/01-项目选题提案表.docx) |
-| 分工与 Git 贡献表 | [docs/02-分工与Git贡献表.docx](docs/02-分工与Git贡献表.docx) |
-| 组内互评表 | [docs/03-组内互评表.docx](docs/03-组内互评表.docx) |
-| 挑战功能说明表 | [docs/04-挑战功能说明表.docx](docs/04-挑战功能说明表.docx) |
-| 最终汇报 PPT（HTML 放映 / PPTX） | [docs/ppt/餐厅点餐系统-最终汇报.html](docs/ppt/餐厅点餐系统-最终汇报.html) · [.pptx](docs/ppt/餐厅点餐系统-最终汇报.pptx) |
-| 项目开发文档（需求源文件） | [docs/项目开发文档.md](docs/项目开发文档.md) |
+| 交付物                                 | 路径                                                                       |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| 开发文档（需求/设计/ER/API/测试/部署） | [docs/开发文档-餐厅点餐系统.docx](docs/开发文档-餐厅点餐系统.docx)         |
+| 用户使用手册                           | [docs/用户使用手册-餐厅点餐系统.docx](docs/用户使用手册-餐厅点餐系统.docx) |
+| 项目选题提案表                         | [docs/01-项目选题提案表.docx](docs/01-项目选题提案表.docx)                 |
+| 分工与 Git 贡献表                      | [docs/02-分工与Git贡献表.docx](docs/02-分工与Git贡献表.docx)               |
+| 组内互评表                             | [docs/03-组内互评表.docx](docs/03-组内互评表.docx)                         |
+| 挑战功能说明表                         | [docs/04-挑战功能说明表.docx](docs/04-挑战功能说明表.docx)                 |
+| 最终汇报 PPT                           | [docs/餐厅点餐系统-最终汇报.pptx](docs/餐厅点餐系统-最终汇报.pptx)         |
+| 项目开发文档（需求源文件）             | [docs/项目开发文档.md](docs/项目开发文档.md)                               |
 
 ## 10. 常见问题
 
@@ -260,11 +260,10 @@ node tests/api-test.mjs
 
 ## 11. 小组
 
-| 姓名 | 角色 | 主要工作 |
-| --- | --- | --- |
-| 马见川 | 组长 / 后端与架构 | 需求、数据库、接口、JWT、订单状态、联调、文档 |
-| 董睿 | 前端基础 / 店长端 | 前端工程、登录、店长后台、账户/餐桌/菜单 |
-| 应一帆 | 顾客端 / 交互 | 扫码点餐、购物车、多端同步、二维码 |
-| 陈嘉尚 | 后厨 / 收银 / 测试 | 看板、收银、测试、种子数据、部署材料 |
+| 姓名   | 角色               | 主要工作                                      |
+| ------ | ------------------ | --------------------------------------------- |
+| 马见川 | 组长 / 后端与架构  | 需求、数据库、接口、JWT、订单状态、联调、文档 |
+| 董睿   | 前端基础 / 店长端  | 前端工程、登录、店长后台、账户/餐桌/菜单      |
+| 应一帆 | 顾客端 / 交互      | 扫码点餐、购物车、多端同步、二维码            |
+| 陈嘉尚 | 后厨 / 收银 / 测试 | 看板、收银、测试、种子数据、部署材料          |
 
-2026 年 11 月
