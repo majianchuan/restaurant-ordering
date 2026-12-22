@@ -4,6 +4,7 @@ backend/vendor/
 
 # 前端构建产物与缓存
 frontend/dist/
+frontend/dist.zip
 .vite/
 coverage/
 .cache/
@@ -35,3 +36,7 @@ desktop.ini
 .vscode/
 .vs/
 ~$*
+
+# Python 缓存（生成脚本，如保留）
+__pycache__/
+*.pyc

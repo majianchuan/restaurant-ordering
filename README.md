@@ -92,7 +92,7 @@ cp backend/.env.example backend/.env
 JWT_SECRET=please-change-this-secret
 JWT_TTL=315360000
 
-DB_HOST=172.23.89.219
+DB_HOST=172.20.196.58
 DB_PORT=3306
 DB_DATABASE=restaurant_ordering
 DB_USERNAME=root
@@ -241,14 +241,18 @@ node tests/api-test.mjs
 
 | 交付物                                 | 路径                                                                       |
 | -------------------------------------- | -------------------------------------------------------------------------- |
-| 开发文档（需求/设计/ER/API/测试/部署） | [docs/开发文档-餐厅点餐系统.docx](docs/开发文档-餐厅点餐系统.docx)         |
-| 用户使用手册                           | [docs/用户使用手册-餐厅点餐系统.docx](docs/用户使用手册-餐厅点餐系统.docx) |
-| 项目选题提案表                         | [docs/01-项目选题提案表.docx](docs/01-项目选题提案表.docx)                 |
-| 分工与 Git 贡献表                      | [docs/02-分工与Git贡献表.docx](docs/02-分工与Git贡献表.docx)               |
-| 组内互评表                             | [docs/03-组内互评表.docx](docs/03-组内互评表.docx)                         |
-| 挑战功能说明表                         | [docs/04-挑战功能说明表.docx](docs/04-挑战功能说明表.docx)                 |
-| 最终汇报 PPT                           | [docs/餐厅点餐系统-最终汇报.pptx](docs/餐厅点餐系统-最终汇报.pptx)         |
-| 项目开发文档（需求源文件）             | [docs/项目开发文档.md](docs/项目开发文档.md)                               |
+| 开发文档（需求/设计/ER/API/测试/部署） | [docs/开发文档-餐厅点餐系统.docx](docs/开发文档-餐厅点餐系统.docx) · [PDF](docs/开发文档-餐厅点餐系统.pdf) |
+| 完整测试报告（35 条） | [docs/测试报告-餐厅点餐系统.docx](docs/测试报告-餐厅点餐系统.docx) |
+| 展示分工与演示脚本 | [docs/展示分工与演示脚本.docx](docs/展示分工与演示脚本.docx) |
+| 用户使用手册 | [docs/用户使用手册-餐厅点餐系统.docx](docs/用户使用手册-餐厅点餐系统.docx) |
+| 项目选题提案表 | [docs/01-项目选题提案表.docx](docs/01-项目选题提案表.docx) |
+| 分工与 Git 贡献表 | [docs/02-分工与Git贡献表.docx](docs/02-分工与Git贡献表.docx) |
+| 组内互评表 | [docs/03-组内互评表.docx](docs/03-组内互评表.docx) |
+| 挑战功能说明表 | [docs/04-挑战功能说明表.docx](docs/04-挑战功能说明表.docx) |
+| 学生互评表（展示互评） | [docs/05-学生互评表.docx](docs/05-学生互评表.docx) |
+| 最终汇报 PPT | [docs/ppt/餐厅点餐系统-最终汇报.pptx](docs/ppt/餐厅点餐系统-最终汇报.pptx) · [HTML](docs/ppt/餐厅点餐系统-最终汇报.html) |
+| 项目需求与开发规范（需求源文件） | [docs/项目需求与开发规范.md](docs/项目需求与开发规范.md) |
+| 课程要求 V3 / 开发文档模板 | [docs/Project要求V3.pdf](docs/Project要求V3.pdf) · [docs/项目开发文档.doc](docs/项目开发文档.doc) |
 
 ## 10. 常见问题
 
